@@ -791,25 +791,26 @@
             }, 300);
         }
 
-        // 2. Modal de Imagens (Galeria)
-        function expandImage(element) {
+        // 2. Modal de Imagens (Galeria/Laboratório)
+        function openModal(imageSrc) {
+            if (!imageSrc || imageSrc === '') return;
+            
             const modal = document.getElementById('imageModal');
             const modalImg = document.getElementById('modalImage');
             
-            modalImg.src = element.src;
+            modalImg.src = imageSrc;
             
             // Mostrar modal
             modal.classList.remove('hidden');
-            modal.classList.add('flex');
             
-            // Timeout para permitir a transição
+            // Timeout leve para permitir a transição CSS
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
                 modalImg.classList.remove('scale-95');
                 modalImg.classList.add('scale-100');
             }, 10);
             
-            // Prevenir scroll
+            // Impede a rolagem da página por trás
             document.body.style.overflow = 'hidden';
         }
 
@@ -861,6 +862,11 @@
         const itemsPerPage = 6;
         let currentDesktopPage = 0;
         let mobileVisibleItems = 6;
+        
+        // ARRAY DE IMAGENS (Para inserir as fotos da ação na escola, basta adicionar os links aqui)
+        const galleryImages = [
+            // Exemplo: 'assets/foto1.jpg', 'assets/foto2.jpg'
+        ];
 
         function initGallery() {
             const grid = document.getElementById('galleryGrid');
@@ -868,11 +874,20 @@
             
             for (let i = 0; i < totalGalleryItems; i++) {
                 const itemDiv = document.createElement('div');
-                itemDiv.className = 'gallery-card aspect-video bg-slate-800 rounded-xl flex flex-col items-center justify-center text-slate-500 transition-all duration-500 shadow-lg cursor-default border border-slate-700/50 transform opacity-100 scale-100 hover:scale-105';
-                itemDiv.innerHTML = `
-                    <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    <span class="text-xs font-medium tracking-wide uppercase">Conteúdo em breve</span>
-                `;
+                
+                if (galleryImages[i]) {
+                    // Tem imagem
+                    itemDiv.className = 'gallery-card aspect-video bg-slate-800 rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all duration-500 shadow-lg cursor-pointer border border-slate-700/50 transform opacity-100 scale-100 hover:scale-105';
+                    itemDiv.setAttribute('onclick', `openModal('${galleryImages[i]}')`);
+                    itemDiv.innerHTML = `<img src="${galleryImages[i]}" alt="Ação na escola" class="w-full h-full object-cover">`;
+                } else {
+                    // Placeholder (sem imagem)
+                    itemDiv.className = 'gallery-card aspect-video bg-slate-800 rounded-xl flex flex-col items-center justify-center text-slate-500 transition-all duration-500 shadow-lg cursor-default border border-slate-700/50 transform opacity-100 scale-100 hover:scale-105';
+                    itemDiv.innerHTML = `
+                        <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span class="text-xs font-medium tracking-wide uppercase">Conteúdo em breve</span>
+                    `;
+                }
                 grid.appendChild(itemDiv);
             }
             updateGalleryVisibility();
